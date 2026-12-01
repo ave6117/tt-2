@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>把課程晾起來｜生活課程設計</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 溫暖、手作、像工作坊現場的牛皮紙海報；功能清楚如專業儀表板
+   IDEA: ASK 曬衣繩海報——每一步是一張夾在繩上的便利貼
+   PICTURE: 第一分頁的大曬衣繩，十張步驟便利貼依完成度亮起
+   COLOUR and TYPE: 牛皮紙底＋深咖啡墨；紅黃藍綠便利貼沿用工作坊顏色規則；霞鶩文楷標題＋思源黑體內文
+   LAYOUT: 標頭→繩狀分頁導覽→單欄工作區；右下角固定「領綱速查」抽屜 */
+:root{color-scheme:light dark;
+--bg:light-dark(#e8dcc4,#211a13);--paper:light-dark(#fbf7ee,#2d241b);--ink:light-dark(#33261a,#f1e7d6);--mute:light-dark(#6d5a45,#bfae96);
+--line:light-dark(#cdbb9c,#4a3d2e);--rope:light-dark(#8a6a45,#a88660);--accent:light-dark(#b3402f,#ff8a73);
+--red:light-dark(#f7b3ab,#7a3a33);--yel:light-dark(#fde58a,#6e5c1f);--blu:light-dark(#b5d8f3,#2f4f6b);--grn:light-dark(#c4e6a8,#3b5a2c);--wht:light-dark(#ffffff,#3a3026)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,.hand{font-family:"LXGW WenKai TC","Noto Sans TC",serif;line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+/* header */
+header{background:var(--paper);border-bottom:2px dashed var(--line)}
+.hd{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:18px 0 14px}
+.logo{width:76px;height:76px;border-radius:14px;border:2px dashed var(--rope);display:grid;place-items:center;font-size:13px;color:var(--mute);flex:none;position:relative}
+.hd h1{font-size:clamp(26px,4vw,40px)}
+.hd .sub{color:var(--mute);margin-top:4px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;font-size:15px}
+.cite{background:var(--accent);color:#fff;font-weight:700;padding:6px 12px;border-radius:8px;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+:root[data-theme=dark] .cite{color:#2a1408}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cite{color:#2a1408}}
+.teacher{background:var(--yel);padding:5px 12px;border-radius:8px;font-weight:500}
+/* rope nav */
+nav.rope{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.navin{display:flex;gap:4px;overflow-x:auto;padding:16px max(4vw,14px) 10px;position:relative;scroll-snap-type:x proximity}
+.navin::before{content:"";position:absolute;left:0;right:0;top:12px;height:3px;background:var(--rope);border-radius:3px;min-width:1500px}
+.tab{flex:none;position:relative;border:0;border-radius:4px 4px 8px 8px;padding:12px 12px 8px;font-size:14px;min-height:44px;background:var(--wht);box-shadow:0 2px 4px rgba(0,0,0,.15);transform:rotate(var(--r,0deg));scroll-snap-align:start;white-space:nowrap}
+.tab::before{content:"";position:absolute;top:-8px;left:50%;width:8px;height:16px;margin-left:-4px;background:#b88a52;border-radius:2px}
+.tab[aria-current=true]{outline:3px solid var(--ink);font-weight:700}
+.tab .ok{color:#2f7d32;font-weight:700}
+.prog{display:flex;align-items:center;gap:10px;padding:0 max(4vw,14px) 10px;font-size:14px;color:var(--mute)}
+.bar{flex:1;max-width:360px;height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .4s}
+/* main */
+main{padding:28px 0 90px}
+section.pg{display:none}section.pg.on{display:block}
+.stephd{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:18px}
+.num{font-family:"LXGW WenKai TC",serif;font-size:44px;line-height:1;width:72px;height:72px;display:grid;place-items:center;border-radius:6px;box-shadow:0 3px 6px rgba(0,0,0,.18);transform:rotate(-3deg);flex:none}
+.stephd h2{font-size:clamp(26px,3.4vw,36px)}
+.chip{display:inline-block;padding:3px 10px;border-radius:6px;font-size:14px;margin:6px 6px 0 0}
+.card{background:var(--paper);border-radius:12px;padding:clamp(16px,2.4vw,26px);margin-bottom:18px;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(60,40,20,.08)}
+.card h3{font-size:22px;margin-bottom:10px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px}
+label.f{display:block;font-weight:500;margin:12px 0 4px}
+.hint{font-size:14px;color:var(--mute)}
+input[type=text],textarea,select{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--wht)}
+textarea{min-height:88px;resize:vertical}
+.sticky{border-radius:4px;padding:12px 14px;box-shadow:0 3px 6px rgba(0,0,0,.12)}
+.r{background:var(--red)}.y{background:var(--yel)}.b{background:var(--blu)}.g{background:var(--grn)}.w{background:var(--wht)}
+ul.tidy{margin:6px 0;padding-left:1.2em}ul.tidy li{margin:3px 0}
+.checks label{display:flex;gap:10px;align-items:flex-start;padding:8px 6px;border-bottom:1px dashed var(--line);min-height:44px}
+.checks input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--accent)}
+.checks .code{font-weight:700;white-space:nowrap}
+details{border:1.5px solid var(--line);border-radius:10px;margin:10px 0;background:var(--paper)}
+summary{cursor:pointer;padding:12px 14px;font-weight:500;min-height:44px}
+details>div{padding:0 14px 14px}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;background:var(--ink);color:var(--bg);font-weight:500}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.ai{background:var(--accent);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ai-box{border:2px dashed var(--accent);border-radius:12px;padding:16px;margin-top:10px;background:var(--paper)}
+.ai-out{white-space:pre-wrap;background:var(--wht);border-radius:8px;padding:12px;margin-top:10px;font-size:15px;max-height:480px;overflow:auto;display:none}
+.ai-out.on{display:block}
+pre.prompt{white-space:pre-wrap;font-size:13px;background:var(--wht);padding:12px;border-radius:8px;max-height:300px;overflow:auto}
+.ex{font-size:15px}
+.tag{font-size:13px;padding:2px 8px;border-radius:20px;background:var(--line);margin:2px;display:inline-block}
+.pick{border:1.5px solid var(--line);background:var(--wht);border-radius:20px;padding:6px 12px;margin:3px;font-size:14px;min-height:36px}
+.pick[aria-pressed=true]{background:var(--yel);border-color:var(--ink);font-weight:700}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px;align-items:center}
+.done{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px}
+.done input{width:24px;height:24px;accent-color:#2f7d32}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px;vertical-align:top;text-align:left}
+th{background:var(--bg)}
+td textarea{min-height:70px;font-size:15px}
+.scroll{overflow-x:auto}
+/* clothesline picture */
+.line{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));row-gap:26px;padding-top:6px}
+.peg{position:relative;padding:22px 8px 0}
+.peg::before{content:"";position:absolute;left:0;right:0;top:8px;height:3px;background:var(--rope)}
+.peg::after{content:"";position:absolute;top:0;left:50%;width:10px;height:22px;margin-left:-5px;background:#b88a52;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.peg button{width:100%;text-align:left;border:0;border-radius:3px 3px 10px 10px;padding:14px 12px;min-height:150px;box-shadow:0 5px 10px rgba(0,0,0,.15);transform:rotate(var(--r,0deg));transition:transform .2s}
+.peg button:hover{transform:rotate(0) translateY(-3px)}
+.peg .n{font-family:"LXGW WenKai TC",serif;font-size:30px;line-height:1}
+.peg .t{font-family:"LXGW WenKai TC",serif;font-size:19px;font-weight:700;display:block;margin:4px 0}
+.peg .o{font-size:13px;color:var(--mute);display:block}
+.peg.isdone button{outline:3px solid #2f7d32}
+.peg .st{font-size:13px;font-weight:700;color:#2f7d32}
+/* poster map */
+.poster{display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1.2fr 1.2fr 1fr;gap:6px;font-size:13px;background:light-dark(#d7ecf7,#22323d);padding:10px;border-radius:8px}
+.poster>div{padding:6px;border-radius:3px;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+@media(max-width:600px){.poster{grid-template-columns:repeat(3,1fr)}.poster .wide{grid-column:span 3!important}}
+/* ideas board */
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:12px}
+.col{background:var(--bg);border-radius:10px;padding:10px;min-height:120px}
+.col h4{margin:0 0 8px;font-size:15px}
+.idea{background:var(--yel);padding:8px 10px;border-radius:3px;margin-bottom:8px;font-size:14px;box-shadow:0 2px 3px rgba(0,0,0,.12)}
+.idea .row{margin-top:6px;gap:6px}
+.idea select{font-size:13px;padding:4px;width:auto}
+.x{border:0;background:transparent;font-size:18px;min-width:36px;min-height:36px}
+/* drawer */
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--paper);z-index:50;transform:translateX(105%);transition:transform .3s;box-shadow:-8px 0 24px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.drawer .db{overflow:auto;padding:12px 16px 40px}
+.dt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+/* placeholders */
+.placeholder-flag{display:inline-flex;align-items:center;gap:6px;background:#ffe600;color:#3a2a00;font-weight:700;font-size:13px;padding:4px 10px;border-radius:20px;border:2px solid #3a2a00;animation:blink 1.1s steps(2,start) infinite}
+.placeholder-flag .arw{display:inline-block;animation:bounce .9s ease-in-out infinite}
+.ph-box{border:3px dashed #e0b400;border-radius:12px;padding:14px;background:repeating-linear-gradient(45deg,transparent 0 12px,rgba(255,230,0,.12) 12px 24px)}
+@keyframes blink{50%{opacity:.55}}
+@keyframes bounce{50%{transform:translateX(5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.timer{font-family:"LXGW WenKai TC",serif;font-size:40px;font-variant-numeric:tabular-nums;min-width:120px}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:60;display:none}
+@media(max-width:600px){.logo{width:56px;height:56px;font-size:11px}.hd{align-items:flex-start}.fab{padding:8px 12px;font-size:14px}}
+footer{font-size:14px;color:var(--mute);padding:20px 0 70px;border-top:1px dashed var(--line)}
+</style>
+</head>
+<body>
+<header><div class="wrap hd">
+  <div class="logo" id="logo">LOGO</div>
+  <div style="flex:1">
+    <h1>把課程晾起來</h1>
+    <div class="sub hand" style="font-size:19px">生活課程初階教師認證研習工作坊｜素養導向主題統整課程設計</div>
+    <div class="meta">
+      <span class="cite">臺師大教創中x優履團隊研發設計2026，使用請引註</span>
+      <span class="teacher">講師：新竹市舊社國小 呂淑娟</span>
+      <span class="placeholder-flag" id="logoflag"><span class="arw">👉</span>Logo 待置換：外部圖床在此頁無法載入，請提供 Logo 圖檔</span>
+    </div>
+  </div>
+</div></header>
+
+<nav class="rope" aria-label="分頁"><div class="navin" id="nav"></div>
+<div class="prog"><span id="progt">完成 0 / 10 步</span><div class="bar"><i id="progb"></i></div></div></nav>
+
+<main class="wrap" id="main"></main>
+
+<footer class="wrap">
+資料來源：十二年國民基本教育課程綱要國民小學生活課程（107 年 4 月）；工作坊簡報資料來源吳璧純教授、范信賢老師、簡菲莉校長、ASK 愛思客團隊；形成性評量工具：吳璧純教授〈素養導向統整探究生活課程之教學與評量設計〉；概念清單與表現任務舉例：ASK 愛思客國際團隊。<br>
+你填寫的內容只儲存在這台裝置的瀏覽器中，請在第 10 步複製或下載保存。
+</footer>
+
+<button class="btn fab" id="fab">📘 領綱速查</button>
+<aside class="drawer" id="drawer" aria-label="領綱速查">
+  <div class="dh"><h3 class="hand" style="font-size:22px">領綱速查</h3><button class="btn ghost" id="dclose">關閉</button></div>
+  <div class="db"><div class="dt" id="dtabs"></div><div id="dbody"></div></div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== 參考資料（依使用者提供之領綱、簡報、吳璧純教授評量工具整理） ===== */
+const LITS=[
+["A1","身心素質與自我精進","生活-E-A1 透過自己與外界的連結，產生自我感知並能對自己有正向的看法，進而愛惜自己，同時透過對生活事物的探索與探究，體會與感受學習的樂趣，並能主動發現問題及解決問題，持續學習。"],
+["A2","系統思考與解決問題","生活-E-A2 學習各種探究人、事、物的方法並理解探究後所獲得的道理，增進系統思考與解決問題的能力。"],
+["A3","規劃執行與創新應變","生活-E-A3 藉由各種媒介，探索人、事、物的特性與關係，同時學習各種探究人、事、物的方法、理解道理，並能進行創作、分享及實踐。"],
+["B1","符號運用與溝通表達","生活-E-B1 使用適切且多元的表徵符號，表達自己的想法、與人溝通，並能同理與尊重他人想法。"],
+["B2","科技資訊與媒體素養","生活-E-B2 運用生活中隨手可得的媒材與工具，透過各種探究事物的方法及技能，對訊息做適切的處理。"],
+["B3","藝術涵養與美感素養","生活-E-B3 感受與體會生活中人、事、物的真、善與美，欣賞生活中美的多元形式與表現，在創作中覺察美的元素，逐漸發展美的敏覺。"],
+["C1","道德實踐與公民意識","生活-E-C1 覺察自己、他人和環境的關係，體會生活禮儀與團體規範的意義，學習尊重他人、愛護生活環境及關懷生命，並於生活中實踐，同時能省思自己在團體中所應扮演的角色，在能力所及或與他人合作的情況下，為改善事情而努力或採取改進行動。"],
+["C2","人際關係與團隊合作","生活-E-C2 覺察自己的情緒與行為表現可能對他人和環境有所影響，用合宜的方式與人友善互動，願意共同完成工作任務，展現尊重、溝通以及合作的技巧。"],
+["C3","多元文化與國際理解","生活-E-C3 欣賞周遭不同族群與文化內涵的異同，體驗與覺察生活中全球關連的現象。"]];
+
+const AXES=[
+["1","悅納自己","透過自己與外界的連結，產生自我感知並能對自己有正向的看法，學習照顧與保護自己的方法。"],
+["2","探究事理","藉由各種媒介，探索人、事、物的特性與關係；學習各種探究人、事、物的方法並理解探究後所獲得的道理。"],
+["3","樂於學習","對生活事物充滿好奇與喜好探究之心，體會與感受學習的樂趣，並能主動發現問題及解決問題，持續學習。"],
+["4","表達想法與創新實踐","使用不同的表徵符號表達自己的想法，並進行創作、分享及實踐。"],
+["5","美的感知與欣賞","感受生活中人、事、物的美，欣賞美的多元形式與表現，體會生活的美好。"],
+["6","表現合宜的行為與態度","覺察自己、他人和環境的關係，省思自己所應扮演的角色，體會生活禮儀與團體規範的意義，並學習尊重他人、愛護生活環境及關懷生命。"],
+["7","與人合作","能與人友善互動，願意共同完成工作，展現尊重、溝通以及合作的技巧。"]];
+
+const PERFS=[
+["1-I-1","探索並分享對自己及相關人、事、物的感受與想法。",["探索並分享自己的外在特徵和興趣喜好。","探索並分享自己的成長會受到家庭、學校及社區文化的影響。","探索並分享自己的生活會受到自然與社會環境變遷的影響。"]],
+["1-I-2","覺察每個人均有其獨特性與長處，進而欣賞自己的優點、喜歡自己。",["透過班級、學校、家庭、社區等活動，發現每個人因性別、族群、宗教、文化等有所異同，並具有獨特性。","覺察自己與他人各具特色與長處，進而欣賞自己的獨特與優點。","從參與各類的活動中，探索並適度發揮自己的長處。"]],
+["1-I-3","省思自我成長的歷程，體會其意義並知道自己進步的情形與努力的方向。",["透過對自己成長現象的觀察、比較及省思，覺察與分享自己各方面的變化與進步，體會生命的成長。","對於自己做得不夠好的事，願意向師長或同儕學習，努力嘗試自己完成。","覺察自己對於自己的生活和學習有影響力。"]],
+["1-I-4","珍視自己並學習照顧自己的方法，且能適切、安全的行動。",["透過對人或其他生物成長的探究，體會生命的價值並珍惜生命。","覺知環境及其變化所造成的危險，運用合適的應變方法保護自己。","覺察生活中的變動，對自己可能造成的影響，並學習適應的方法。","在工作與遊戲中，覺察環境問題或操作器物時可能產生的危險，並學習保護自己的方法。"]],
+["2-I-1","以感官和知覺探索生活中的人、事、物，覺察事物及環境的特性。",["運用感官觀察、辨認物體或生物的特徵，以及住家、校園、學校附近（社區、部落）等環境特色。","接觸並辨別生活中各種自然物、人造物與藝術作品的特性，建立初步的素材探索經驗。","比較人、事、物的特徵，辨識及表達其異同之處。","依照事物、生物及環境的特徵或屬性進行歸類。"]],
+["2-I-2","觀察生活中人、事、物的變化，覺知變化的可能因素。",["透過觀察與操作，探討人、事、物變化的現象。","從一個變動的事件或狀態，覺知人、事、物會受時間、空間、外力等因素的影響而產生變化。","透過現象的觀察和記錄，知道生命成長的歷程與事物的變化。"]],
+["2-I-3","探索生活中的人、事、物，並體會彼此之間會相互影響。",["觀察生物現象，覺察生物的生存會相互影響。","接觸生活中的人、事、物，覺察彼此之間是有關連性的。","覺察生活周遭人、事、物間會形成相互影響的關係。"]],
+["2-I-4","在發現及解決問題的歷程中，學習探索與探究人、事、物的方法。",["從探索活動中體會感官和知覺對認識人、事、物的重要性。","學習發現問題與提出問題的方式。","從了解問題中思考可能的原因，以提出解決的方法並採取行動。"]],
+["2-I-5","運用各種探究事物的方法及技能，對訊息做適切的處理，並養成動手做的習慣。",["動手試驗或實踐，將習得的探究方法及技能，運用於生活與學習。","蒐集訊息、整理訊息，並對事物做出預測或判斷。"]],
+["2-I-6","透過探索與探究人、事、物的歷程，了解其中的道理。",["透過生活中人、事、物之特性、關係、變化、成長歷程等的探究，獲得相關的知識與概念。"]],
+["3-I-1","願意參與各種學習活動，表現好奇與求知探究之心。",["認真參與學習活動、工作及遊戲，展現積極投入的行為。","對生活周遭的環境和事物展現好奇心，並喜歡提出看法和問題。"]],
+["3-I-2","體認探究事理有各種方法，並且樂於應用。",["覺察自己對事物的想法和做法，可以幫助自己或他人解決問題，進而樂於思考與行動。"]],
+["3-I-3","體會學習的樂趣和成就感，主動學習新的事物。",["樂於嘗試新玩法或找出新發現，並覺察自己的想法與做法有時也很管用。","體會完成工作或解決問題的樂趣，願意面對挑戰，並持續學習。"]],
+["4-I-1","利用各種生活的媒介與素材進行表現與創作，喚起豐富的想像力。",["嘗試運用生活中的各種素材，進行遊戲與活動，表現自己的感受與想法。","從事藝術、文學、科學、社會等創作活動，以喚起豐富的想像力。"]],
+["4-I-2","使用不同的表徵符號進行表現與分享，感受創作的樂趣。",["嘗試將自己的感受或想法，以某種創作形式表現。","運用語文、數字、聲音、色彩、圖像、表情及肢體動作等表徵符號，表達自己的想法，感受創作的喜樂與滿足。"]],
+["4-I-3","運用各種表現與創造的方法與形式，美化生活、增加生活的趣味。",["覺察生活中有許多表現與創作的機會。","運用探究人、事、物的方法，布置或改善生活環境。","運用藝術創作形式或作品，美化自己的生活，享受生活樂趣。"]],
+["5-I-1","覺知生活中人、事、物的豐富面貌，建立初步的美感經驗。",["認識生活中人、事、物的特質，感受其豐富性。","體驗並發現生活周遭的視覺、聽覺、動覺等美感元素。"]],
+["5-I-2","在生活環境中，覺察美的存在。",["在生活中，感知自然環境之美。","在生活中，感受人文環境之美。"]],
+["5-I-3","理解與欣賞美的多元形式與異同。",["理解並接納每個人對美的看法有所不同。","理解美的表現方式可以很多元。","欣賞生活周遭不同族群、文化、國家對於美的表現形式有所差異。","透過體驗活動，感知藝術的特性。"]],
+["5-I-4","對生活周遭人、事、物的美有所感動，願意主動關心與親近。",["能發現生活周遭人、事、物的美，並與人分享感動。","主動關心與親近生活周遭美好的人、事、物。"]],
+["6-I-1","覺察自己可能對生活中的人、事、物產生影響，學習調整情緒與行為。",["覺察自己的情緒表現可能對生活周遭的人、事、物會有影響，學習調整情緒。","知道自己的行為表現可能對他人和環境會有影響，並能用合宜的方式與其互動。"]],
+["6-I-2","體會自己分內該做的事，扮演好自己的角色，並身體力行。",["探索自己在班級與家庭生活中的角色，並展現適當行為。","願意在班級與家庭中做分內該做的事，並負起責任。"]],
+["6-I-3","覺察生活中的規範與禮儀，探究其意義，並願意遵守。",["覺察生活作息和活動的規律性，理解生活規範和活動規則訂定的原因，調整自己的行為。","探究不同情境與場合中應有的禮儀，展現合宜的行為。"]],
+["6-I-4","關懷生活中的人、事、物，願意提供協助與服務。",["透過服務的經驗，覺察自己有助人的能力。","關懷需要協助的人、事、物。","理解需要協助者的感受和需求，提供適當的關懷與協助。"]],
+["6-I-5","覺察人與環境的依存關係，進而珍惜資源，愛護環境、尊重生命。",["探討住家、校園、學校附近（社區、部落）的環境問題及其對生活的影響，體認環境保護的重要。","親近自然、愛護生命及珍惜資源，並願意參與環境保育的活動。"]],
+["7-I-1","以對方能理解的語彙或方式，表達對人、事、物的觀察與意見。",["運用語言、文字、圖像、肢體等形式，嘗試讓對方理解自己對於人、事、物的觀察和想法。"]],
+["7-I-2","傾聽他人的想法，並嘗試用各種方法理解他人所表達的意見。",["願意耐心聽完對方表達意見。","感知及關注他人傳達的訊息。","遇到不清楚的訊息，能以適當的方式詢問。"]],
+["7-I-3","覺知他人的感受，體會他人的立場及學習體諒他人，並尊重和自己不同觀點的意見。",["透過溝通能知道他人的心情、想法、困難或需要，以同理心展現尊重的語言或行動。","當與他人意見不同時，能以尊重的方式表達自己的觀點。"]],
+["7-I-4","能為共同的目標訂定規則或方法，一起工作並完成任務。",["知道任務目標，溝通與討論做事的方法與規則。","遵守約定的規範，調整自己的行動，與他人一起進行活動與分工合作。","在工作過程中，願意協助他人或尋求他人協助。","遇到困難與衝突時，能透過溝通找出適切的解決方式。"]],
+["7-I-5","透過一起工作的過程，感受合作的重要性。",["感覺一起工作的快樂與成就。","體會團結力量大。"]]];
+
+/* 學習內容＋附錄三主題設計參考素材（節錄） */
+const CONTS=[
+["A","事物變化及生命成長現象的觀察與省思",[
+ ["A-I-1","生命成長現象的認識。","種植與養殖、觀察生物生長需要陽光空氣水與養分；紀錄自己的成長與進步。"],
+ ["A-I-2","事物變化現象的觀察。","植物動物成長歷程、天氣變化、學校環境變化；入學、搬家、生老病死等生活變動與適應。"],
+ ["A-I-3","自我省思。","知道自己不足之處（學習方法、待人接物、情緒管理），尋求協助後完成任務；了解正向與負向想法。"]]],
+["B","環境之美的探索與愛護",[
+ ["B-I-1","自然環境之美的感受。","比較動植物外形與生活環境；實地探索山川、海洋、動植物的顏色形狀姿態與時序之美。"],
+ ["B-I-2","社會環境之美的體認。","認識住家、學校、商店的人物位置方向交通；在地藝術工作者；節慶、展演、在地產業與多元文化。"],
+ ["B-I-3","環境的探索與愛護。","亂丟垃圾、浪費水、過度使用塑膠袋等環境問題；環保餐具、資源回收、垃圾減量、回收紙創作。"]]],
+["C","生活事物特性的探究與創新應用",[
+ ["C-I-1","事物特性與現象的探究。","以感官比較顏色大小形狀輕重軟硬聲音氣味；天氣、影子、光的反射；吹泡泡、磁鐵、風與水的玩具。"],
+ ["C-I-2","媒材特性與符號表徵的使用。","自然物與人造素材的色彩形狀質感聲音；視覺、聽覺、動覺元素；唸謠律動歌唱；角色扮演情境模擬。"],
+ ["C-I-3","探究生活事物的方法與技能。","觀察、比較、預測、測量、資料蒐集、記錄、表達、操作、探訪；圖書歌曲故事結合主題進行扮演布置。"],
+ ["C-I-4","事理的應用與實踐。","蒐藏品與作品裝扮、空間裝飾；規劃休閒學習家庭社區活動；安全使用剪刀、顏料、樂器等工具。"],
+ ["C-I-5","知識與方法的運用、組合與創新。","製作相框花器置物盒；石頭樹葉黏土回收物創作；融入性平人權環境海洋議題；即興戲劇、創造性舞蹈、童謠創作。"]]],
+["D","人際關係的建立與溝通合作",[
+ ["D-I-1","自我與他人關係的認識。","自我介紹、家人與家人工作；覺知每個人都不同；家庭中的我、班級中的我；整潔工作與種植中的相互關連。"],
+ ["D-I-2","情緒調整的學習。","覺察與改善情緒行為；分享喜怒哀樂；在競賽布置服務活動展現長處；不合宜時表達歉意。"],
+ ["D-I-3","聆聽與回應的表現。","眼神與點頭回應；「我聽到你說……」確認意見；合宜發問；具體讚美；欣賞彼此對作品的貢獻。"],
+ ["D-I-4","共同工作並相互協助。","約定任務目標與合作方式；說出自己的困難；詢問與協助同學；輪流、說明理由、表決找共識。"]]],
+["E","生活規範的實踐與省思",[
+ ["E-I-1","生活習慣的養成。","整潔舒適、起居作息自理；覺察家庭學校社會中的危險情境與災害，保護自己。"],
+ ["E-I-2","生活規範的實踐。","理解規範與規則訂定的理由；日常作息與 3C 使用；欣賞展演禮儀；請謝謝對不起；經營健康生活。"],
+ ["E-I-3","自我行為的檢視與調整。","用工具記錄與檢核生活習慣；在師長協助下調整習慣。"],
+ ["E-I-4","感謝的表達與服務工作的實踐。","向為我們服務的人表達感謝；學習助人方法（送同學到保健室、捐發票）；分享助人心得。"]]],
+["F","自主學習策略的練習與覺察",[
+ ["F-I-1","工作任務理解與工作目標設定的練習。","接收重要訊息、知道工作重點；練習為探究問題或實踐工作擬定目標。"],
+ ["F-I-2","不同解決問題方法或策略的提出與嘗試。","勇於提出想法與策略；利用資源參考他人意見；嘗試不同做事與探究方法。"],
+ ["F-I-3","時間分配及做事程序的規劃練習。","規劃程序、分配時間、判斷先後順序。"],
+ ["F-I-4","對自己做事方法或策略的省思與改善。","用檢核表、生活日記檢視做法；分享有效策略；未達目標時提出改善；找到持續完成的方法。"]]]];
+
+const ISSUES=["性別平等","人權","環境","海洋","品德","生命","法治","科技","資訊","能源","安全","防災","家庭","生涯規劃","多元文化","閱讀素養","戶外","國際","原住民族"];
+
+const CONCEPTS=[
+["跨領域概念","美學、形式、溝通、社群、趨勢、創造力、文化、發展、系統、關係、風格、因果、權力、模型建模、身分認同、邏輯、矛盾衝突、結構構造、時間空間地域、再現表徵、全球互動交互作用人地互動、聯結關聯、觀點視野視角、情境語境背景、轉換轉型轉化轉形、改變變遷演變變動、語文表達自我表達符號表達"],
+["社會領域概念","選擇、消費、平等、全球化、成長、建模、貧窮、權力、資源、缺乏、永續、貿易、因果關係、文化、多樣性、差距公平、管理和措施、網絡、模式和趨勢、創新和改革、規模、文明、衝突、合作、治理、身份認同、意識形態、歷程、互賴、觀點、重要性"],
+["藝術創作健體領域概念","聽眾、範圍、組成、表達、流派、創新、詮釋、敘述、創新、詮釋、發表、再現、風格、視覺文化、表演、角色、結構、合作、人體工學、評估、發明、形式、市場和趨勢、觀點、資源、運動、改善、空間、系統、能量、環境、功能、互動、調適、平衡、選擇"],
+["自然領域概念","平衡、結果、能量、環境、證據、形式、功能、交互作用、模型、運動移動、模式、轉換轉形、狀態、發展、守恆、週期"]];
+
+const TASKCATS=[
+["表達與創作","口語表達","個人口頭報告、小組報告、政見發表、公聽會、辯論會、導覽介紹、企劃提案報告、模擬記者報導"],
+["表達與創作","文字或圖像表達","詩歌創作、日誌（日記）、讀書心得、小論文、專題研究報告、報導文學、圖文創作、藝術創作理念說明、廣告標題或文案設計、製作圖表、繪製設計圖、繪製概念圖、繪製流程圖"],
+["策劃與發明","活動展覽策劃或舉辦","策辦展覽、音樂會、戲劇演出、成果發表、各項比賽、社福與公益活動、公民參與活動、模擬聯合國、營隊、旅遊、家庭／班級／學校活動"],
+["策劃與發明","設計發明與改造創造","發明或改造計畫、創意解決問題方案、構想／模型製造、創意產品設計與製造、桌上遊戲或電腦遊戲設計、歌曲或戲劇創作、APP 或程式設計"],
+["數位與實作","多媒體運用與社群網路整合","拍攝廣告或宣傳短片、微電影、紀錄片、線上問卷調查、網路產品行銷或理念推廣、企劃案執行、經營（網路）社群"],
+["數位與實作","技能鍛鍊與動態操作或展示表演","聲音與肢體動作展示、音樂／舞蹈／戲劇展演、運動技能操作或表演、科學實驗操作、各項儀器操作"]];
+const TASKDIRS="創意設計／發明、改革改造、公民／社會行動、生活應用／展現、實踐／服務、關懷／情意行動、藝術呈現、省思反饋";
+
+/* 形成性評量工具庫（吳璧純教授，《讓思考變得可見》） */
+const TOOLS=[
+["促進學習","觀察紀錄","使用軼事紀錄表、檢核表等觀察學生"],["促進學習","學習故事","觀察或記錄學生的學習故事"],
+["促進學習","指定信號或色紙","姆指向上表示理解、同意或做到，向下表示不理解"],["促進學習","一分鐘口頭問答","課程告一段落，提出可以一分鐘回答重點的問題"],
+["促進學習","類比提示","＿＿像什麼一樣，因為＿＿"],["促進學習","教室走動","在教室四周寫下該學會的事，學生走到自己學得最好的一點並說明理由"],
+["促進學習","小白板練習","出一個情境題，讓學生應用所學，以小白板回答"],["促進學習","連鎖問答","連續使用「我有問題，誰有答案」"],
+["促進學習","迷思概念檢核","提供常見迷思例子，問學生是否同意並提出理由"],["促進學習","網絡或概念圖","請學生用網絡圖整理概念"],
+["促進學習","擲骰子回答問題","準備 1–6 編號的問題，小組擲骰子回答"],["促進學習","下課卡（畫一畫）","下課前請學生在紙卡上畫下今天學到的事"],
+["促進學習","引導式小日記","使用提示項目，請學童回家寫或畫學習小日記"],["促進學習","四個角落","四個答案選項分組討論"],
+["促進學習","思考-倆倆對話-大班分享","先個別思考，再兩兩討論，再全班分享"],["促進學習","餐墊討論","小組在餐墊格子各寫想法，再於中間寫出共識"],
+["圖像組織","T 圖","左欄想法、右欄例證"],["圖像組織","X 圖","看起來像／聽起來像／感覺像／想了後認為像"],
+["圖像組織","是否比較圖","用「是」和「不是」比較物品"],["圖像組織","Z 圖（分類圖）","把事物分成兩類並說明"],
+["圖像組織","Frayer 模式","定義、特徵、例子、非例子"],["圖像組織","PMI 圖","加分點、減分點、有趣點，最後做決定"],
+["圖像組織","EKWQ","有關的經驗、我擁有的知識、我的疑惑、具體的問題"],["圖像組織","KWL 圖","已經知道、想知道、學到了什麼"],
+["圖像組織","觀察-疑惑-推論","看到什麼、疑惑什麼、推論什麼"],["圖像組織","畫圖、說圖","先畫出想法，再說給同伴聽"],
+["圖像組織","維恩圖／曼陀羅","比較異同／向外擴散聯想"],
+["評量即學習","5 根手指舉讚","以手指數表示自己或同學做得好的程度"],["評量即學習","照片反思","拍下 2–3 張學習歷程照片，為照片下標"],
+["評量即學習","彼此交談","學習告一段落，學生彼此說一說學到什麼"],["評量即學習","紅綠燈","綠燈我學會了、黃燈還有點不確定、紅燈需要幫忙"],
+["評量即學習","兩朵玫瑰一根刺","說 2 個收穫與 1 個不喜歡的地方或問題"],["評量即學習","3 分鐘暫停","我改變想法了因為…／我覺得…很有趣／這和我的關聯是…"],
+["評量即學習","3-2-1 字卡","3 件學到的事、2 件還想學的事、1 件仍困惑的事"],["評量即學習","下課紙條","今天讓我更了解…；我仍然不懂的是…"],
+["評量即學習","我學到什麼","畫下來＋寫下來三件事"],["評量即學習","S-O-S 摘要表","問題陳述、我的意見、支持的證據"],
+["評量即學習","學生出題","學生出題，同學回答"],["評量即學習","量尺評估","用 10 點量尺評估今天的學習，並說怎麼學得更好"],
+["評量即學習","互評","一個讚美與一個建議／一個問題與一個建議"],["評量即學習","合作學習自我檢核表","分享資料、專注傾聽、分享意見、盡力表現、準時完成（1–5）"],
+["評量即學習","檢核表／評定量表／規準表","以同一份標準自評或互評（如口頭報告規準）"],
+["讓思考變得可見","看-思考-懷疑","看到什麼、想到什麼、疑惑什麼"],["讓思考變得可見","連結-延伸-挑戰","連結舊經驗、延伸新想法、提出挑戰"],
+["讓思考變得可見","以前我認為-現在我認為","比較學習前後的想法"],["讓思考變得可見","粉筆談話","以筆談進行腦力激盪"],
+["讓思考變得可見","羅盤方位","需要點、興奮點、憂慮點、下一步行動"],["讓思考變得可見","拔河","對立立場兩端，理由依強弱排在拔河繩上"],
+["讓思考變得可見","下標題","為學到的大概念下一個標題"],["讓思考變得可見","CSI 顏色-符號-圖像","以顏色、符號、圖像代表想法"],
+["讓思考變得可見","紅黃燈","紅燈困惑處、黃燈學習變慢處"],
+["師生互動策略","冰棒棍抽點","寫名字的冰棒棍放杯中，提問時抽點"],["師生互動策略","ABCD 舉牌","學生舉答案卡"],
+["師生互動策略","泥濘時間","讓學生提出混淆與疑惑"],["師生互動策略","圈內圈外互問","內外圈學生互相提問"],
+["師生互動策略","合作討論迴圈","各組圖表輪流給其他組填答，再回原組討論"]];
+
+const RUBEX=[
+{n:"吹泡泡（目標／基準／任務）",g:"能探索製造吹泡泡所使用的材料並成功地製造出泡泡水。",t:"能將自製泡泡水調製的材料與步驟記錄下來，並進行吹泡泡比賽活動。",d:[["基準 1","說出或寫出如何製作泡泡水的方法","",""],["基準 2","能夠成功地用自製泡泡水吹出泡泡","",""]]},
+{n:"幸福盆栽感恩祝福卡",g:"將植物種植的歷程與感受，藉由幸福盆栽與卡片傳達感恩與祝福。",t:"學生能在感恩卡片中，記錄種植歷程與照顧方式，並將照顧植物感受轉化成感恩祝福內容。",d:[["卡片內容","能有步驟且完整清楚的圖像或文字記錄種植歷程與小叮嚀，並將照顧植物的心情轉化為感恩內容。","能以文字或圖像簡要的記錄種植歷程、小叮嚀，感恩內容與照顧植物的心情有關但不完整。","能以文字或圖像記下少部分種植歷程、小叮嚀，感恩內容與植物照顧無關。"]]},
+{n:"跳蚤市場植物傳單與合作販賣",g:"小組能分工設計跳蚤市場植物販售的傳單，並完成販賣任務。",t:"小組製作跳蚤市場植物販賣使用的傳單，跳蚤市場當日合作進行販賣任務。",d:[["植物販賣的傳單","設計具創意清楚完整功能的內容","設計大部分清楚完整功能的內容","僅標示部分訊息內容"],["分工完成販賣任務","全程能主動積極投入，完成小組所分配任務與協助組員共同完成任務。","大部分時間均能做到自己所分配任務工作。","經多次提醒後能做到自己所負責的任務工作。"]]},
+{n:"口頭報告規準（吳璧純教授）",g:"能清楚、有組織地進行口頭報告並與聽眾互動。",t:"小組口頭報告",d:[["內容","使用的資料與主題密切關連","使用的資料大部分與主題有關聯","使用的資料與主題的關聯性不大"],["結構與組織","結構完整且邏輯清楚，聽眾輕易跟上","結構完整或邏輯清楚","結構不完整或邏輯不清楚"],["清楚與音量","使用清楚的聲音與音量，讓觀眾能聽得懂","使用清楚的聲音或適切的音量表達","聲音與音量都不夠到位"]]}];
+
+const TIPS=["班親會（表決、課程內涵、學長姐、月考、課程預告、協作者）","音樂與美勞定位與應用","配課","美勞材料箱（寶貝箱）","特殊生","學習單內容構題來源","盤整資源（學校行政環境、設備、自然生態、校內活動、社區或公共資源：車站、文化中心、博物館、流浪動物之家…）","盤點一學期、一學年或二年已達成的核心素養、主題軸、學習表現、學習內容","重要議題融入","教師視野"];
+
+</script>
+<script>
+{
+const KEY="life-course-designer-v1";
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){S={}}
+const A=k=>Array.isArray(S[k])?S[k]:(S[k]=[]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",1800)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("已複製")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("已複製")}catch(_){toast("無法複製，請手動選取")}ta.remove()}}
+
+/* ---------- 共用片段 ---------- */
+const fld=(k,lab,ph,area,hint)=>'<label class="f" for="f_'+k+'">'+lab+'</label>'+(hint?'<div class="hint">'+hint+'</div>':'')+(area?'<textarea id="f_'+k+'" data-k="'+k+'" placeholder="'+esc(ph||"")+'"></textarea>':'<input type="text" id="f_'+k+'" data-k="'+k+'" placeholder="'+esc(ph||"")+'">');
+const cb=(arr,val,html)=>'<label><input type="checkbox" data-arr="'+arr+'" value="'+esc(val)+'">'+'<span>'+html+'</span></label>';
+const timerHTML=(id,secs,label)=>'<div class="row"><span class="timer" id="tm_'+id+'" data-s="'+secs+'">'+fmt(secs)+'</span><button class="btn ghost" data-timer="'+id+'">開始／暫停</button><button class="btn ghost" data-treset="'+id+'">重設</button><span class="hint">'+label+'</span></div>';
+function fmt(s){return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+
+/* ---------- 情境摘要（帶入 AI 指令） ---------- */
+const lname=c=>{const l=LITS.find(x=>x[0]===c);return l?l[2]:c};
+const aname=c=>{const a=AXES.find(x=>x[0]===c);return a?(c+"."+a[1]):c};
+const pname=c=>{const p=PERFS.find(x=>x[0]===c);return p?(c+" "+p[1]):c};
+const cname=c=>{for(const g of CONTS)for(const i of g[2])if(i[0]===c)return c+" "+i[1];return c};
+function ctx(){
+  const L=[];const add=(t,v)=>{if(v&&String(v).trim())L.push("【"+t+"】"+String(v).trim())};
+  add("主題",S.theme);add("年級",S.grade);add("學生特質",S.traits);add("學生與本主題的生活經驗",S.exp);
+  add("孔雀圖（主題在真實生活中的面向）",S.peacock);add("核心價值概念",[...A("concepts"),S.coreval].filter(Boolean).join("、"));
+  add("核心素養",A("lits").map(lname).join("\n"));add("主題軸",A("axes").map(aname).join("、"));
+  add("學習表現",A("perfs").map(pname).join("\n"));add("學習內容",A("conts").map(cname).join("、"));add("融入議題",A("issues").join("、"));
+  add("主題學習目標",[S.goal1,S.goal2,S.goal3].filter(Boolean).map((g,i)=>(i+1)+". "+g).join("\n"));
+  if(S.tform)add("總結性表現任務","任務呈現方式："+S.tform+"；個人或小組："+(S.tmode||"")+"；指定事項："+(S.tspec||""));
+  add("脈絡探究核心問題",["Where","What","Why","How"].map(k=>S["q"+k]?k+"："+S["q"+k]:"").filter(Boolean).join("\n"));
+  const u=[1,2,3,4].map(i=>{const n=S["u"+i];const ids=A("ideas").filter(d=>d.u==i).map(d=>d.t);return (n||ids.length)?("單元"+i+"「"+(n||"未命名")+"」："+ids.join("；")):""}).filter(Boolean).join("\n");
+  add("單元與學習活動",u);
+  return L.join("\n")||"（老師尚未填寫任何資料）";
+}
+const BASE="你是臺灣十二年國教「生活課程」（國小一、二年級，第一學習階段）主題統整課程設計的協作夥伴，正在協助教師完成素養導向課程設計。\n規則：\n1. 全程使用繁體中文與臺灣教育用語。\n2. 提到核心素養、學習表現、學習內容時，只能使用我提供的正式代碼與條文，不得自創代碼或改寫條文。\n3. 你的產出是給老師修改的草稿：精簡、具體、貼近一二年級孩子的真實生活，以兒童為學習主體。\n4. 依指定格式輸出，不要開場白與結語。\n\n=== 老師目前的課程設計資料 ===\n";
+const litsTxt=()=>LITS.map(l=>l[2]).join("\n");
+const axesTxt=()=>AXES.map(a=>a[0]+"."+a[1]+"："+a[2]).join("\n");
+const perfsTxt=f=>PERFS.filter(p=>!f||!f.length||f.includes(p[0][0])).map(p=>p[0]+" "+p[1]).join("\n");
+const contsTxt=()=>CONTS.map(g=>g[0]+"."+g[1]+"："+g[2].map(i=>i[0]+" "+i[1]).join("；")).join("\n");
+
+/* ---------- 十個步驟 ---------- */
+const STEPS=[
+{id:"s1",t:"選定主題與學生經驗",short:"選定主題",c:"r",out:"主題（紅）＋學生現況（黃）",slides:"簡報 p17–29",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3>
+  <ul class="tidy"><li>領取海報紙，畫出曬衣繩骨架。</li><li>各組討論決定共備主題（5 分鐘），寫在<b>紅色便利貼</b>，貼在海報左方中間。</li><li>寫下學生現況：學生特質（年級）、與本主題的生活經驗，寫在<b>黃色便利貼</b>，貼在主題下方。</li></ul>
+  <p class="hand" style="font-size:18px">「主題」的訂定很自由，但總是以學童生活上所關心的、所常遭遇的事件來命名最好。</p>
+  ${timerHTML("s1",300,"小組討論 5 分鐘")}
+ </div>
+ <div class="card"><h3>主題選擇檢核</h3><div class="hint">引發高投入的好開始：在地化、客製化、限定版</div>
+  <div class="checks">${["從孩子經驗到的主題切入","從孩子經驗到的生活情境切入","能讓孩子有探索或探究活動","有多向度意義的拓展","是孩子有興趣的主題","可以結合實踐行動解決","參考了領綱附錄三主題設計參考素材"].map((t,i)=>cb("chk1",String(i),t)).join("")}</div>
+ </div>
+</div>
+<div class="card"><h3>填寫：主題與學生現況</h3>
+ <div class="grid2"><div>${fld("theme","主題名稱（紅色便利貼）","例如：植物好朋友、歡喜迎新年、減塑小尖兵")}${fld("grade","年級","一年級／二年級")}</div>
+ <div>${fld("traits","學生特質（黃色便利貼）","例如：充滿好奇心、愛發表、剛入學適應中",true)}</div></div>
+ ${fld("exp","學生與本主題的生活經驗（黃色便利貼）","孩子在家裡、學校、社區曾經經驗過哪些與主題有關的事？",true)}
+</div>
+<details><summary>📎 參考：領綱附錄三〈主題教學設計之內容參考素材〉</summary><div>
+ <p class="hint">主題或素材只是學童達成學習目標的媒介，本身是手段而不是目的。同一素材可出現在不同主題（如紙飛機可用於「風」「玩具」「摺紙遊戲」「美化環境」）。</p>
+ ${CONTS.map(g=>'<p><b>'+g[0]+'. '+g[1]+'</b></p><ul class="tidy">'+g[2].map(i=>'<li><b>'+i[0]+'</b> '+i[1]+'：'+i[2]+'</li>').join("")+'</ul>').join("")}
+</div></details>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 主題選擇七項檢核 ===\n從孩子經驗到的主題切入；從孩子經驗到的生活情境切入；能讓孩子有探索或探究活動；有多向度意義的拓展；是孩子有興趣的主題；可以結合實踐行動解決；參考領綱附錄三主題設計參考素材（六大學習內容主題）。\n\n=== 任務 ===\n若老師已填主題：依七項檢核逐項判斷主題的適切性，用表格輸出「檢核項｜判斷（✓／△）｜具體建議」，最後提供 2 個更貼近孩子、具情境感的主題命名建議。\n若尚未填主題：依學生特質與生活經驗，提出 3 個候選主題，每個說明「孩子的經驗連結、可探究之處、可能的實踐行動」。"},
+{id:"s2",t:"主題概念與價值定位",short:"孔雀圖",c:"r",out:"孔雀圖（A3/A4）＋核心概念（紅）",slides:"簡報 p30–41",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3>
+  <ol class="tidy"><li>各組每人寫下：關於主題在實際與真實生活中應用的想法，完成<b>孔雀圖</b>。</li><li>組內討論本主題有哪些重要的核心／價值概念。</li><li>決定 1～2 個核心／價值概念，寫在<b>紅色便利貼</b>，貼在主題上方。</li></ol>
+  <p class="hint">孔雀圖的面向：個人、家庭、學校、真實生活情境；關心的現象、事件、面對的問題、所處的環境或文化、期待能實踐／養成／探究的社會議題……；概念定錨可從文化素材、欲發展的主題軸、學習內容切入。</p>
+ </div>
+ <div class="card"><h3>簡報範例孔雀圖</h3>
+  <p><b>夏天</b>：戲水、在地環境、飲食、消暑、植物、在地人文節慶、社區校內活動、節能、安全、改變、人地互動、健康</p>
+  <p><b>植物</b>：吃、欣賞、裝飾、賣、植物染、環境、精油、花語、種植、健康、類別、功能、表達、美學、型態</p>
+  <p><b>歡喜迎新年</b>：多元文化、族群、時序、形式、宗教習俗、家族情感、拜神、圍爐、傳說故事、回娘家、領紅包、大掃除、出遊、吉祥話、祭祖、守歲</p>
+ </div>
+</div>
+<div class="card"><h3>填寫：我們的孔雀圖</h3>
+ ${fld("peacock","主題在真實生活中的面向（每行一根羽毛）","個人：…\n家庭：…\n學校：…\n社區／在地：…\n文化／節慶：…\n議題：…",true)}
+ <label class="f">核心價值概念：點選 1～2 個（概念清單）</label>
+ ${CONCEPTS.map(g=>'<details><summary>'+g[0]+'</summary><div>'+g[1].split("、").map(w=>'<button class="pick" data-pick="concepts" aria-pressed="false">'+w+'</button>').join("")+'</div></details>').join("")}
+ <div class="hint" id="conceptsel"></div>
+ ${fld("coreval","或自行寫下核心／價值概念（紅色便利貼）","例如：植物與生活的關係、珍惜資源")}
+</div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 概念清單（只能從中挑選核心概念）===\n"+CONCEPTS.map(g=>g[0]+"："+g[1]).join("\n")+"\n\n=== 任務 ===\n1. 以「孔雀圖」擴展主題：從「個人、家庭、學校、社區在地、文化節慶、自然環境、社會議題」七個面向，各列 3～4 個孩子在真實生活中會遇到的現象、事件或問題（簡短詞語）。\n2. 從概念清單中建議 2 組「核心／價值概念」（每組 1～2 個詞），各用一句話說明它對一二年級孩子的價值，以及可以連結的孔雀圖羽毛。"},
+{id:"s3",t:"定錨：核心素養與主題軸",short:"定錨素養",c:"b",out:"核心素養（藍）＋主題軸（綠）",slides:"簡報 p42–48",
+ body:()=>`
+<div class="card"><h3>這一步要做什麼</h3>
+ <ul class="tidy"><li>選擇課程能培養的 <b>2～3 個生活課程核心素養</b>（指標內容都要寫），寫在<b>藍色便利貼</b>，貼在海報右上方。</li><li>選擇 <b>2～3 個生活課程主題軸</b>，寫在<b>綠色便利貼</b>，貼在海報左上方。</li><li>再依主題軸勾選對應的學習表現與學習內容，下一步要用它們寫目標。</li></ul>
+</div>
+<div class="grid2">
+ <div class="card"><h3>核心素養（選 2～3）</h3><div class="checks">${LITS.map(l=>cb("lits",l[0],'<span class="code">'+l[0]+' '+l[1]+'</span><br><span class="hint">'+l[2]+'</span>')).join("")}</div></div>
+ <div class="card"><h3>主題軸（選 2～3）</h3><div class="checks">${AXES.map(a=>cb("axes",a[0],'<span class="code">'+a[0]+'. '+a[1]+'</span><br><span class="hint">'+a[2]+'</span>')).join("")}</div></div>
+</div>
+<div class="card"><h3>學習表現</h3><div class="hint">已勾選的主題軸會自動展開。教師需依據「學習表現」並掌握「學習表現說明」，進行課程教學及學習評量。</div><div id="perfbox"></div></div>
+<div class="card"><h3>學習內容與議題</h3>
+ ${CONTS.map(g=>'<details><summary>'+g[0]+'. '+g[1]+'</summary><div class="checks">'+g[2].map(i=>cb("conts",i[0],'<span class="code">'+i[0]+'</span> '+i[1]+'<br><span class="hint">參考素材：'+i[2]+'</span>')).join("")+'</div></details>').join("")}
+ <details><summary>融入議題（領綱附錄二）</summary><div class="checks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">${ISSUES.map(i=>cb("issues",i,i+"教育")).join("")}</div></details>
+</div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 生活課程核心素養（只能從中選）===\n"+litsTxt()+"\n\n=== 七個主題軸 ===\n"+axesTxt()+"\n\n=== 學習表現 ===\n"+perfsTxt()+"\n\n=== 學習內容 ===\n"+contsTxt()+"\n\n=== 任務 ===\n依主題、學生經驗與核心概念：\n1. 建議 2～3 個核心素養（寫出完整代碼與條文），各附一句選擇理由。\n2. 建議 2～3 個主題軸，各附一句理由。\n3. 每個主題軸建議 1～2 條學習表現（代碼＋條文），說明在本主題中孩子會怎麼表現。\n4. 建議 2～4 條對應的學習內容（代碼＋名稱）。\n以表格呈現，最後用一句話提醒老師檢查是否真的貼近孩子經驗。"},
+{id:"s4",t:"主題學習目標",short:"寫目標",c:"r",out:"2～3 個主題學習目標（紅）",slides:"簡報 p49–58",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>素養目標寫法原則</h3>
+  <ul class="tidy"><li>素養目標是更整合的學習目標，強調運用與表現。</li><li>不是單一的知識、技能或情意目標的描述。</li><li>若是認知目標，應涵蓋認知技能（方法、策略、工具）或高層次目標（應用以上）。</li><li>以學生<b>知識＋技能（含思考技能）＋情意</b>，至少任兩者的關連來呈現。</li><li>素養的展現通常在任務中，任務通常伴隨情境，因此敘述中常會出現<b>情境與任務</b>。</li></ul>
+  <p class="hint">做法：依據主題軸與學習表現，轉化為本主題 2～3 個主題學習目標，寫在紅色便利貼，貼在海報上方。</p>
+ </div>
+ <div class="card"><h3>範例</h3><p class="ex sticky r">能探索製造吹泡泡所使用的材料，並成功地製造出泡泡水。</p><p class="hint">含探究方法（技能）＋材料特性（知識）＋真實任務（製造泡泡水）。</p>
+  <p class="hint">你在上一步勾選的學習表現：</p><div id="chosenperfs" class="hint"></div></div>
+</div>
+<div class="card"><h3>填寫：主題學習目標</h3>
+ ${[1,2,3].map(i=>fld("goal"+i,"目標 "+i,"在＿＿情境中，能＿＿（方法／技能），＿＿（知識理解），並＿＿（情意／行動）",true)).join("")}
+ <label class="f">自我檢核</label>
+ <div class="checks">${["每個目標包含知識、技能、情意中至少兩項","目標敘述中有情境或任務","目標能對應到選定的學習表現","是孩子做得到、看得見的表現"].map((t,i)=>cb("chk4",String(i),t)).join("")}</div>
+</div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 生活課程素養目標寫法原則 ===\n素養目標是整合的學習目標，強調運用與表現；不是單一知識、技能或情意目標；若為認知目標應涵蓋認知技能或應用以上的高層次目標；以知識＋技能（含思考技能）＋情意至少任兩者的關連呈現；素養展現通常在任務中、任務伴隨情境，敘述中常出現情境與任務。\n範例：能探索製造吹泡泡所使用的材料並成功地製造出泡泡水。\n\n=== 學習表現說明（供轉化）===\n"+PERFS.filter(p=>A("perfs").includes(p[0])).map(p=>p[0]+" "+p[1]+"\n  說明："+p[2].join("；")).join("\n")+"\n\n=== 任務 ===\n1. 依選定的學習表現，草擬 3 個主題學習目標。每個目標後面用括號標註：對應學習表現代碼、含有的成分（知識／技能／情意／情境／任務）。\n2. 若老師已寫目標，逐條檢核是否符合原則，並給出修改後版本。\n3. 目標敘述要讓一二年級老師可以直接觀察到孩子的表現。"},
+{id:"s5",t:"總結性表現任務",short:"表現任務",c:"w",out:"總結性表現任務（A4 白紙）",slides:"簡報 p59–65",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3>
+  <ul class="tidy"><li>扣緊目標：怎樣讓學生表現出對所學內容的理解和應用（總結性作品或行動）？</li><li>提出何種評量基準或學習挑戰？</li><li>以真實生活情境進行設計，可視為總結性評量。寫在 A4 白紙，用無痕膠帶貼在海報右方。</li></ul>
+  <p class="hint">任務方向：${TASKDIRS}</p>
+ </div>
+ <div class="card"><h3>範例：減塑宣導展演</h3><div class="sticky w ex">1. 任務呈現方式：減塑宣導展演<br>2. 個人或小組：小組<br>3. 指定事項：<br>　(1) 可用任何創意呈現（演戲、出題、實作 DIY……）<br>　(2) 海報內容須包含為何需要減塑、減少與再利用的方式<br>　(3) 小組分工擔任介紹或展演工作</div>
+ <p class="hint">另一例：小組評估新遊戲場，規劃跳格子遊戲新玩法（核心問題：校園遊戲如何兼顧好玩與安全？）</p></div>
+</div>
+<div class="card"><h3>學習表現任務多元分類（點選加入「任務呈現方式」）</h3>
+ ${["表達與創作","策劃與發明","數位與實作"].map(gp=>'<p class="hand" style="font-size:20px;margin:14px 0 4px">'+gp+'類任務</p>'+TASKCATS.filter(c=>c[0]===gp).map(c=>'<div style="margin:6px 0"><b>'+c[1]+'</b><br>'+c[2].split("、").map(w=>'<button class="pick" data-add="tform">'+w+'</button>').join("")+'</div>').join("")).join("")}
+</div>
+<div class="card"><h3>填寫：總結性表現任務</h3>
+ ${fld("tform","1. 任務呈現方式","例如：植物小農夫跳蚤市場")}
+ <label class="f" for="f_tmode">2. 個人或小組</label><select id="f_tmode" data-k="tmode"><option value="">請選擇</option><option>個人</option><option>小組</option><option>個人＋小組</option></select>
+ ${fld("tspec","3. 指定事項","(1)…\n(2)…\n(3)…",true)}
+</div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 表現任務類型與舉例 ===\n"+TASKCATS.map(c=>c[0]+"類／"+c[1]+"："+c[2]).join("\n")+"\n任務方向："+TASKDIRS+"\n\n=== 格式範例 ===\n1.任務呈現方式：減塑宣導展演\n2.個人或小組：小組\n3.指定事項：(1)可用任何創意呈現（演戲、出題、實作DIY…）(2)海報內容須包含為何需要減塑、減少與再利用的方式 (3)小組分工擔任介紹或展演工作\n\n=== 任務 ===\n依主題學習目標，提出 3 個不同類型、以真實生活情境設計的總結性表現任務方案。每個方案依上方格式寫出，並加上「對應目標編號」與「一句話說明它如何讓孩子展現所學並實踐應用」。適合一二年級能力，具挑戰但做得到。"},
+{id:"s6",t:"脈絡探究核心問題",short:"核心問題",c:"g",out:"Where／What／Why／How（綠）",slides:"簡報 p66–74",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3><p>擬定能串起整個主題的<b>脈絡探究核心問題</b>，各組寫在<b>綠色便利貼</b>，貼在海報最上方。核心問題也會成為單元的骨架。</p>
+  <p><b>情境脈絡化活動</b> vs <b>煙火燦爛式活動</b>：好的核心問題讓活動彼此有脈絡、層層推進，而不是一場場熱鬧但不相連的活動。（改編自 HIVE 央團核心團隊）</p></div>
+ <div class="card"><h3>範例：植物</h3><div class="row" style="align-items:stretch">${[["Where","生活中哪裡可以發現植物？"],["What","植物種植的方式有哪些？"],["Why","為何生活中需要植物？"],["How","如何將植物與生活應用連結？"]].map(q=>'<div class="sticky g" style="flex:1 1 120px;font-size:14px"><b>'+q[0]+'</b><br>'+q[1]+'</div>').join("")}</div>
+ <p class="hint">減塑例：生活中哪裡發現塑膠？為什麼要減塑？如何減塑？</p></div>
+</div>
+<div class="card"><h3>填寫：核心問題</h3><div class="grid2">${["Where","What","Why","How"].map(k=>fld("q"+k,k,k==="Where"?"生活中哪裡…？":k==="What"?"…有哪些？是什麼？":k==="Why"?"為什麼…？":"如何…？")).join("")}</div></div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 範例（植物）===\nWhere：生活中哪裡可以發現植物？\nWhat：植物種植的方式有哪些？\nWhy：為何生活中需要植物？\nHow：如何將植物與生活應用連結？\n\n=== 任務 ===\n1. 依主題、目標與總結性表現任務，為 Where／What／Why／How 各提出 2 個候選核心問題，用一二年級孩子聽得懂的語言。\n2. 推薦一組最能「層層推進、最後通往表現任務」的組合，說明每個問題可以發展成哪個單元。\n3. 用一句話檢查：這組問題是「情境脈絡化」而非「煙火燦爛式」的理由。"},
+{id:"s7",t:"發展學習活動",short:"教學點子",c:"y",out:"教學點子 20～25 張（黃）→ 4 個單元",slides:"簡報 p75–87",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3><ol class="tidy"><li>根據 ①核心問題 ②學習目標 ③欲達成的總結性任務，發想教學點子。</li><li>每人先想 5 個活動（前、中、後），1 個點子寫 1 張黃色便利貼，小組總數 20～25 張。</li><li>小組討論，在桌面排序，每單元各 3～5 張，貼回海報各單元欄位。</li><li>重新組織：依內涵歸類（＋－），把組織後的卡片命名為單元名稱（黃色便利貼加框），調整順序。</li></ol>
+ <p class="hint">也可以從學習目標開始，逆向回推教學活動。</p></div>
+ <div class="card"><h3>課程檢核點</h3><div class="checks">${["以兒童為學習的主體","培養學童的生活課程核心素養","拓展學童對人、事、物的多面向意義","活動之間有脈絡，避免為活動而活動","活動中安排形成性評量","最後的單元通往總結性表現任務"].map((t,i)=>cb("chk7",String(i),t)).join("")}</div><p class="hint">前三項為領綱〈課程發展〉三個核心原則。</p></div>
+</div>
+<div class="card"><h3>點子牆</h3>
+ <div class="row"><input type="text" id="ideain" placeholder="寫一個教學點子，例如：分組討論種植需要準備哪些東西" style="flex:1 1 260px"><select id="ideau" style="width:auto"><option value="0">未分類</option><option value="1">單元一</option><option value="2">單元二</option><option value="3">單元三</option><option value="4">單元四</option></select><button class="btn" id="ideaadd">貼上</button></div>
+ <p class="hint" id="ideacount"></p>
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))">${[1,2,3,4].map(i=>fld("u"+i,"單元"+["一","二","三","四"][i-1]+"名稱","對應核心問題…")).join("")}</div>
+ <div class="board" id="board"></div>
+</div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 任務 ===\n根據核心問題、學習目標與總結性表現任務：\n1. 若老師已有點子，保留並優化它們；不足 20 張時補足到 20～25 張教學點子，每張一行，標註（前／中／後）。\n2. 把點子組織成 4 個單元，依 Where→What→Why→How 的脈絡排序，每單元 3～5 個活動，並為每個單元取一個孩子會喜歡的名稱。\n3. 用「以兒童為學習主體、培養核心素養、拓展多面向意義、避免為活動而活動」四點各給一句檢核。\n4. 標出哪些活動適合放形成性評量。"},
+{id:"s8",t:"總結性評量基規準",short:"評量規準",c:"w",out:"目標／基準／工具＋A4 規準表",slides:"簡報 p88–105",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>這一步要做什麼</h3><ul class="tidy"><li>根據學習目標，找出教案中的總結性任務表現，編製評量工具（如學習單）：<b>1. 目標　2. 基準　3. 工具</b>。</li><li>或根據目標出一題表現評量題：<b>1. 目標　2. 基準　3. 題目</b>。</li><li>依總結性任務內容分析<b>基準向度</b>與各等級規準內容，完成後貼在海報右下方。</li></ul>
+ <p class="hint">規準所對應的目標可以是主題目標，也可以是單元目標，看這個任務有沒有跨單元。</p></div>
+ <div class="card"><h3>領綱〈學習評量〉提醒</h3><ul class="tidy"><li>採多元評量：檢核表、情意或態度評量表、教室觀察紀錄、參觀分享、圖文日記、發表與表演活動、歷程檔案。</li><li>避免以全年級統一命題的紙筆測驗作為唯一定期評量。</li><li>評量應與教學活動同步規劃與實施。</li><li>總結性評量在了解學童「學習表現」達成情形，透過連續的形成性評量看見能力增長。</li></ul></div>
+</div>
+<div id="rubs"></div>
+<div class="row"><button class="btn" id="rubadd">＋ 新增一份總結性評量</button><span class="hint">簡報範例最多有三份（評量一、二、三）</span></div>
+<details><summary>📎 參考：規準表範例（簡報與吳璧純教授）</summary><div>${RUBEX.map((r,ix)=>'<p><b>'+r.n+'</b>　<button class="pick" data-rubex="'+ix+'">套用為新評量</button></p><p class="hint">目標：'+r.g+'<br>表現任務：'+r.t+'</p><div class="scroll"><table><tr><th>基準向度</th><th>A（優）</th><th>B（佳）</th><th>C（尚可）</th></tr>'+r.d.map(d=>'<tr>'+d.map(x=>'<td>'+x+'</td>').join("")+'</tr>').join("")+'</table></div>').join("")}</div></details>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 已填寫的總結性評量 ===\n"+A("rubs").map((r,i)=>"評量"+(i+1)+"："+(r.n||"")+"\n目標："+(r.g||"")+"\n表現任務："+(r.t||"")+"\n工具："+(r.tool||"")).join("\n")+"\n\n=== 範例 ===\n總結性評量：幸福盆栽感恩祝福卡\n目標：將植物種植的歷程與感受，藉由幸福盆栽與卡片傳達感恩與祝福。\n表現任務：學生能在感恩卡片中，記錄種植歷程與照顧方式，並將照顧植物感受轉化成感恩祝福內容。\n| 基準向度 | A（優） | B（佳） | C（尚可） |\n| 卡片內容 | 能有步驟且完整清楚的圖像或文字記錄種植歷程與小叮嚀，並將照顧植物的心情轉化為感恩內容。 | 能以文字或圖像簡要記錄種植歷程、小叮嚀，感恩內容與照顧植物的心情有關但不完整。 | 能以文字或圖像記下少部分種植歷程、小叮嚀，感恩內容與植物照顧無關。 |\n\n=== 任務 ===\n依總結性表現任務與學習目標，產出 1～2 份總結性評量：寫出「名稱、目標、表現任務、評量工具」，再以 Markdown 表格列出 2～3 個基準向度 × A（優）B（佳）C（尚可）的規準描述。規準要具體可觀察、等級間有清楚差異、用詞適合一二年級。"},
+{id:"s9",t:"形成性評量規劃",short:"形成性評量",c:"y",out:"各單元的形成性評量",slides:"簡報 p106–113",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>素養導向三種評量</h3><ul class="tidy"><li><b>促進學習的評量（for learning）</b>：在學習歷程中持續蒐集資料，了解學生目前狀況與如何協助達成目標。形成性，從教師角度。</li><li><b>評量即學習（as learning）</b>：支持學生的後設認知，讓學生主動涉入評量、監控自己的學習。形成性，從學生角度。</li><li><b>學習結果的評量（of learning）</b>：總結性，見上一步。</li></ul></div>
+ <div class="card"><h3>範例</h3><p class="sticky y">種子觀察紀錄單：放在「種植」單元中，記錄每天的變化，老師依紀錄了解孩子的觀察與記錄能力。</p><p class="hint">形成性評量的目的在於關懷與了解學童學習進展，協助克服困難或引發進一步學習。</p></div>
+</div>
+<div class="card"><h3>填寫：每個單元的形成性評量</h3><div class="grid2" id="fvbox"></div></div>
+<div class="card"><h3>形成性評量工具庫（吳璧純教授整理）</h3><div class="row" id="toolf"></div><div id="toollist" style="margin-top:10px"></div></div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 形成性評量工具庫（請從中選用）===\n"+TOOLS.map(t=>"["+t[0]+"] "+t[1]+"："+t[2]).join("\n")+"\n\n=== 任務 ===\n為每個單元建議 1～2 個形成性評量：寫出「單元｜工具名稱（取自工具庫）｜屬於促進學習或評量即學習｜放在哪個活動、怎麼進行（2 句內）｜老師要看見孩子的什麼表現」。最後提醒形成性評量如何銜接總結性表現任務。"},
+{id:"s10",t:"Bus Stop 交流與檢視調整",short:"交流彙整",c:"g",out:"修正後的海報＋省思＋教案初稿",slides:"簡報 p114–124",
+ body:()=>`
+<div class="grid2">
+ <div class="card"><h3>Bus Stop 分享交流</h3><ol class="tidy"><li>各組完成海報內容。</li><li>各組移動到別組聆聽發表：每組留一人報告 6 分鐘，其他組聆聽後回饋 2 分鐘。</li><li>回到各組修正微調：課程脈絡、對應核心問題、學習目標、核心素養、評量方式／工具、總結性評量任務的基規準。</li></ol>
+  ${timerHTML("bus",360,"報告 6 分鐘")}${timerHTML("fb",120,"回饋 2 分鐘")}
+  ${fld("fb","收到的回饋與要調整的地方","",true)}</div>
+ <div class="card"><h3>江湖一點訣</h3><div class="checks">${TIPS.map((t,i)=>cb("tips",String(i),(i+1)+". "+t)).join("")}</div>
+ <p class="hint">參考：國教院《生活課程課程手冊》定稿版 p75 教案格式項目說明。</p></div>
+</div>
+<div class="card"><h3>研習省思</h3><div class="grid2">${fld("rp","＋ 新學到","",true)}${fld("rm","－ 要調整","",true)}${fld("rt","試試看","",true)}</div></div>
+<div class="card"><h3>我的課程設計彙整</h3><p class="hint">自動彙整前九步的內容，可以複製貼到教案或小組共編文件。</p>
+ <div class="row"><button class="btn" id="sumcopy">複製全部</button><button class="btn ghost" id="sumdl" hidden>下載 .md 檔</button><button class="btn ghost" id="reset">清除所有資料</button></div>
+ <pre class="prompt" id="sum" style="max-height:520px;font-size:14px"></pre></div>`,
+ prompt:()=>BASE+ctx()+"\n\n=== 總結性評量 ===\n"+A("rubs").map(r=>(r.n||"")+"：目標 "+(r.g||"")+"／任務 "+(r.t||"")).join("\n")+"\n=== 形成性評量 ===\n"+[0,1,2,3].map(i=>{const f=(S.fv||[])[i]||{};return f.tool?("單元"+(i+1)+"："+f.tool+" "+(f.how||"")):""}).filter(Boolean).join("\n")+"\n=== Bus Stop 收到的回饋 ===\n"+(S.fb||"")+"\n\n=== 任務 ===\n1. 檢核一致性：學習目標 ↔ 核心問題 ↔ 學習活動 ↔ 總結性表現任務 ↔ 評量規準是否環環相扣，以表格列出「檢核項｜現況｜建議」。\n2. 依領綱三個核心原則（以兒童為學習主體、培養核心素養、拓展多面向意義）給出 3 個優點與 3 個具體調整建議（若有回饋，請一併回應）。\n3. 產出一份精簡的教案摘要：主題名稱、設計理念、核心素養、學習重點（學習表現／學習內容）、主題學習目標、核心問題、單元架構與節數建議、評量規劃。"}
+];
+const FIXED=[{id:"flow",short:"流程說明"},{id:"ai",short:"AI 小幫手"},{id:"groups",short:"小組實作區"}];
+const COL={r:"var(--red)",y:"var(--yel)",b:"var(--blu)",g:"var(--grn)",w:"var(--wht)"};
+const rot=i=>((i*37)%7-3)*0.6;
+
+/* ---------- 版面 ---------- */
+function aiBlock(id){return `<div class="ai-box" id="ai_${id}"><h3 class="hand" style="font-size:21px">AI 協作區</h3>
+<p class="hint">AI 會帶入你前面填寫的所有內容，並只使用正式課綱條文。產出是<b>草稿</b>，請小組討論修改後再寫上便利貼。</p>
+<div class="row"><button class="btn ai" data-run="${id}" hidden>✨ 請 AI 給我草稿</button><button class="btn ghost" data-cp="${id}">複製 AI 指令</button><button class="btn ghost" data-cpo="${id}" hidden>複製 AI 結果</button></div>
+<div class="ai-out" id="out_${id}"></div>
+<details data-pv="${id}"><summary>查看這一步的 AI 指令</summary><div><pre class="prompt" id="pv_${id}"></pre></div></details></div>`}
+function stepPage(s,i){return `<section class="pg" id="pg_${s.id}">
+<div class="stephd"><div class="num" style="background:${COL[s.c]}">${i+1}</div><div><h2>${s.t}</h2>
+<span class="chip" style="background:${COL[s.c]}">產出：${s.out}</span><span class="chip" style="background:var(--line)">${s.slides}</span></div></div>
+${s.body()}${aiBlock(s.id)}
+<div class="foot"><label class="done"><input type="checkbox" data-done="${s.id}">這一步完成了</label>
+<div class="row">${i>0?`<a class="btn ghost" href="#${STEPS[i-1].id}" style="text-decoration:none">← 上一步</a>`:`<a class="btn ghost" href="#groups" style="text-decoration:none">← 小組實作區</a>`}${i<9?`<a class="btn" href="#${STEPS[i+1].id}" style="text-decoration:none">下一步 →</a>`:""}</div></div></section>`}
+
+const flowPage=`<section class="pg" id="pg_flow">
+<h2 style="font-size:clamp(28px,4vw,44px);margin-bottom:6px">十張便利貼，晾出一份素養導向主題課程</h2>
+<p class="hint" style="font-size:16px;max-width:70ch">從孩子的生活經驗出發，依序完成每一步。每一步都有填寫區與 AI 協作區，AI 會帶入你前面填寫的內容。點選便利貼即可前往。</p>
+<div class="line" id="line"></div>
+<div class="grid2" style="margin-top:26px">
+ <div class="card"><h3>海報上的位置對照</h3>
+ <div class="poster">
+  <div class="g wide" style="grid-column:span 6">⑥ 核心問題（綠・最上方）</div>
+  <div class="g">③ 主題軸（綠・左上）</div><div class="r" style="grid-column:span 4">④ 主題學習目標（紅）　② 核心概念（紅・主題上方）</div><div class="b">③ 核心素養（藍・右上）</div>
+  <div class="r">① 主題（紅・左中）</div><div class="y">單元一</div><div class="y">單元二</div><div class="y">單元三</div><div class="y">單元四</div><div class="w">⑤ 表現任務（A4・右方）</div>
+  <div class="y">① 學生現況（黃）</div><div class="y" style="grid-column:span 4">⑦ 教學點子（黃，每單元 3～5 張）　⑨ 形成性評量</div><div class="w">⑧ 規準表（A4・右下）</div>
+ </div><p class="hint">ASK 愛思客團隊開發設計 2017 曬衣繩海報</p></div>
+ <div class="card"><h3>使用方式</h3><ol class="tidy"><li>依序完成每一步的填寫，可以隨時回頭修改。</li><li>需要時按「請 AI 給我草稿」，或複製指令貼到 AI 小幫手。</li><li>小組討論後，把定稿寫在對應顏色的便利貼上。</li><li>勾選「這一步完成了」，繩上的便利貼會亮起綠框。</li><li>第 10 步可一鍵彙整全部內容，複製或下載保存。</li></ol>
+ <p class="hint">右下角「領綱速查」可隨時查核心素養、主題軸、學習表現、學習內容、概念清單與表現任務類型。</p></div>
+</div></section>`;
+
+const aiPage=`<section class="pg" id="pg_ai"><h2 style="font-size:36px;margin-bottom:14px">AI 小幫手連結區</h2>
+<div class="card ph-box"><span class="placeholder-flag"><span class="arw">👉</span>請置換網址：AI 小幫手連結尚未提供</span>
+ <div class="row" style="margin-top:12px"><div class="sticky w" style="flex:1 1 260px"><b class="hand" style="font-size:20px">生活課程設計 AI 小幫手</b><br><span class="hint">（模擬卡片）點選後開啟專屬 AI 小幫手，依十個步驟陪你設計課程。</span></div>
+ <div style="width:120px;height:120px;border:3px dashed #e0b400;display:grid;place-items:center;font-size:13px;text-align:center">QR Code<br>預留位置</div></div></div>
+<div class="card"><h3>兩種使用 AI 的方式</h3><ul class="tidy"><li><b>直接在網站內產生</b>：每一步的「✨ 請 AI 給我草稿」按鈕，第一次使用會詢問同意。</li><li><b>複製指令</b>：按「複製 AI 指令」，貼到你慣用的 AI 工具（Claude、ChatGPT、Gemini 皆可）。指令已包含你填寫的內容與正式課綱條文。</li></ul></div>
+<div class="card"><h3>十步驟 AI 指令總表</h3><div id="plist"></div></div></section>`;
+
+const groupsPage=`<section class="pg" id="pg_groups"><h2 style="font-size:36px;margin-bottom:6px">小組實作區</h2>
+<p><span class="placeholder-flag"><span class="arw">👉</span>請置換網址：分組數與各組協作連結（Padlet／共編文件）尚未提供</span></p>
+<div class="line" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${[1,2,3,4,5,6,7,8].map(i=>`<div class="peg"><div class="sticky ${"rygb"[i%4]} ph-box" style="transform:rotate(${rot(i)}deg);min-height:130px"><span class="n hand" style="font-size:28px">第 ${i} 組</span><br><span class="hint">課程主題：</span><br><span class="hint">協作連結（模擬）</span><br><span class="placeholder-flag" style="font-size:12px">請置換網址</span></div></div>`).join("")}</div>
+<div class="card" style="margin-top:22px"><h3>Bus Stop 交流規則</h3><p>每組留一人報告 6 分鐘，其他組聆聽後回饋 2 分鐘，依現場「分組交流路線圖」移動。計時器在第 10 步。</p></div></section>`;
+
+$("#main").innerHTML=flowPage+aiPage+groupsPage+STEPS.map(stepPage).join("");
+const navItems=[...FIXED,...STEPS.map((s,i)=>({id:s.id,short:(i+1)+" "+s.short,c:s.c}))];
+$("#nav").innerHTML=navItems.map((n,i)=>`<a class="tab" href="#${n.id}" data-tab="${n.id}" style="--r:${rot(i)}deg;background:${n.c?COL[n.c]:"var(--wht)"};text-decoration:none;color:inherit">${n.short}<span class="ok" data-ok="${n.id}"></span></a>`).join("");
+
+/* ---------- 繫結與渲染 ---------- */
+function fill(){
+  document.querySelectorAll("[data-k]").forEach(el=>{if(document.activeElement!==el)el.value=S[el.dataset.k]||""});
+  document.querySelectorAll("[data-arr]").forEach(el=>el.checked=A(el.dataset.arr).includes(el.value));
+  document.querySelectorAll("[data-done]").forEach(el=>el.checked=!!(S.done||{})[el.dataset.done]);
+  document.querySelectorAll("[data-pick]").forEach(el=>el.setAttribute("aria-pressed",A(el.dataset.pick).includes(el.textContent)));
+}
+function renderLine(){
+  const d=S.done||{};
+  $("#line").innerHTML=STEPS.map((s,i)=>`<div class="peg ${d[s.id]?"isdone":""}"><button style="--r:${rot(i+3)}deg;background:${COL[s.c]}" data-go="${s.id}"><span class="n">${i+1}</span><span class="t">${s.t}</span><span class="o">${s.out}</span>${d[s.id]?'<span class="st">✓ 已完成</span>':""}</button></div>`).join("");
+  const n=STEPS.filter(s=>d[s.id]).length;$("#progt").textContent="完成 "+n+" / 10 步";$("#progb").style.width=(n*10)+"%";
+  document.querySelectorAll("[data-ok]").forEach(e=>e.textContent=d[e.dataset.ok]?" ✓":"");
+}
+function renderPerfs(){
+  const ax=A("axes");
+  $("#perfbox").innerHTML=AXES.map(a=>`<details ${ax.includes(a[0])?"open":""}><summary>${a[0]}. ${a[1]}${ax.includes(a[0])?"（已選）":""}</summary><div class="checks">${PERFS.filter(p=>p[0][0]===a[0]).map(p=>cb("perfs",p[0],'<span class="code">'+p[0]+'</span> '+p[1]+'<br><span class="hint">說明：'+p[2].map((x,j)=>(j+1)+". "+x).join(" ")+'</span>')).join("")}</div></details>`).join("");
+  const cp=$("#chosenperfs");if(cp)cp.innerHTML=A("perfs").length?A("perfs").map(c=>"<div>"+esc(pname(c))+"</div>").join(""):"（尚未勾選，請回到第 3 步）";
+  fill();
+}
+function renderConcepts(){$("#conceptsel").textContent=A("concepts").length?"已選："+A("concepts").join("、"):"尚未點選"}
+function renderIdeas(){
+  const ids=A("ideas");const n=ids.length;
+  $("#ideacount").textContent="目前 "+n+" 張（目標 20～25 張）"+(n>=20?" ✓":"");
+  const name=u=>u==0?"未分類":("單元"+["一","二","三","四"][u-1]+(S["u"+u]?"："+S["u"+u]:""));
+  $("#board").innerHTML=[0,1,2,3,4].map(u=>`<div class="col"><h4>${esc(name(u))}</h4>${ids.map((d,i)=>d.u==u?`<div class="idea">${esc(d.t)}<div class="row"><select data-mv="${i}" aria-label="移動到">${[0,1,2,3,4].map(v=>`<option value="${v}" ${v==u?"selected":""}>${v?"單元"+["一","二","三","四"][v-1]:"未分類"}</option>`).join("")}</select><button class="x" data-del="${i}" aria-label="刪除">×</button></div></div>`:"").join("")}</div>`).join("");
+}
+function renderRubs(){
+  const R=A("rubs");if(!R.length)R.push({n:"",g:"",t:"",tool:"",d:[["","","",""],["","","",""]]});
+  $("#rubs").innerHTML=R.map((r,ri)=>`<div class="card"><div class="row" style="justify-content:space-between"><h3>總結性評量${["一","二","三","四","五"][ri]||ri+1}</h3>${R.length>1?`<button class="btn ghost" data-rdel="${ri}">刪除這份</button>`:""}</div>
+  <div class="grid2"><div><label class="f">評量名稱</label><input type="text" data-r="${ri}" data-rf="n" value="${esc(r.n)}" placeholder="例如：幸福盆栽感恩祝福卡"><label class="f">評量工具</label><input type="text" data-r="${ri}" data-rf="tool" value="${esc(r.tool)}" placeholder="例如：學習單、觀察紀錄、作品"></div>
+  <div><label class="f">1. 目標</label><textarea data-r="${ri}" data-rf="g">${esc(r.g)}</textarea><label class="f">2. 表現任務</label><textarea data-r="${ri}" data-rf="t">${esc(r.t)}</textarea></div></div>
+  <label class="f">3. 總結性評量規準表</label><div class="scroll"><table><tr><th style="width:18%">基準向度</th><th>A（優）</th><th>B（佳）</th><th>C（尚可）</th><th style="width:44px"></th></tr>
+  ${r.d.map((row,di)=>`<tr>${row.map((v,ci)=>`<td><textarea data-r="${ri}" data-d="${di}" data-c="${ci}" aria-label="規準">${esc(v)}</textarea></td>`).join("")}<td><button class="x" data-ddel="${ri}:${di}" aria-label="刪除向度">×</button></td></tr>`).join("")}</table></div>
+  <button class="btn ghost" data-dadd="${ri}" style="margin-top:8px">＋ 新增基準向度</button></div>`).join("");
+}
+function renderFV(){
+  S.fv=S.fv||[{},{},{},{}];
+  $("#fvbox").innerHTML=[0,1,2,3].map(i=>`<div class="sticky y"><b>單元${["一","二","三","四"][i]}${S["u"+(i+1)]?"："+esc(S["u"+(i+1)]):""}</b>
+  <label class="f">評量工具</label><select data-fv="${i}" data-ff="tool"><option value="">從工具庫選擇…</option>${["促進學習","圖像組織","評量即學習","讓思考變得可見","師生互動策略"].map(c=>`<optgroup label="${c}">${TOOLS.filter(t=>t[0]===c).map(t=>`<option ${S.fv[i].tool===t[1]?"selected":""}>${t[1]}</option>`).join("")}</optgroup>`).join("")}<option ${S.fv[i].tool==="自編工具"?"selected":""}>自編工具</option></select>
+  <label class="f">放在哪個活動、怎麼進行</label><textarea data-fv="${i}" data-ff="how">${esc(S.fv[i].how||"")}</textarea></div>`).join("");
+}
+let toolCat="全部";
+function renderTools(){
+  const cats=["全部","促進學習","圖像組織","評量即學習","讓思考變得可見","師生互動策略"];
+  $("#toolf").innerHTML=cats.map(c=>`<button class="pick" data-tc="${c}" aria-pressed="${c===toolCat}">${c}</button>`).join("");
+  $("#toollist").innerHTML='<div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px">'+TOOLS.filter(t=>toolCat==="全部"||t[0]===toolCat).map(t=>`<div class="sticky w" style="font-size:14px"><span class="tag">${t[0]}</span><br><b>${t[1]}</b><br>${t[2]}</div>`).join("")+"</div>";
+}
+function summary(){
+  const L=["# "+(S.theme||"（主題）")+"｜生活課程主題統整課程設計","","講師：新竹市舊社國小 呂淑娟｜臺師大教創中x優履團隊研發設計2026，使用請引註",""];
+  const sec=(h,v)=>{if(v&&String(v).trim()){L.push("## "+h,String(v).trim(),"")}};
+  sec("年級",S.grade);sec("學生特質",S.traits);sec("學生生活經驗",S.exp);sec("孔雀圖",S.peacock);
+  sec("核心價值概念",[...A("concepts"),S.coreval].filter(Boolean).join("、"));
+  sec("核心素養",A("lits").map(lname).join("\n"));sec("主題軸",A("axes").map(aname).join("、"));
+  sec("學習表現",A("perfs").map(pname).join("\n"));sec("學習內容",A("conts").map(cname).join("\n"));sec("融入議題",A("issues").join("、"));
+  sec("主題學習目標",[S.goal1,S.goal2,S.goal3].filter(Boolean).map((g,i)=>(i+1)+". "+g).join("\n"));
+  if(S.tform)sec("總結性表現任務","1. 任務呈現方式："+S.tform+"\n2. 個人或小組："+(S.tmode||"")+"\n3. 指定事項：\n"+(S.tspec||""));
+  sec("脈絡探究核心問題",["Where","What","Why","How"].map(k=>S["q"+k]?k+"："+S["q"+k]:"").filter(Boolean).join("\n"));
+  sec("單元與學習活動",[1,2,3,4,0].map(i=>{const ids=A("ideas").filter(d=>d.u==i);return (S["u"+i]||ids.length)?("### "+(i?"單元"+["一","二","三","四"][i-1]+"："+(S["u"+i]||""):"未分類點子")+"\n"+ids.map(d=>"- "+d.t).join("\n")):""}).filter(Boolean).join("\n"));
+  sec("總結性評量",A("rubs").filter(r=>r.n||r.g||r.t).map((r,i)=>"### "+(r.n||"評量"+(i+1))+"\n目標："+r.g+"\n表現任務："+r.t+"\n工具："+(r.tool||"")+"\n\n| 基準向度 | A（優） | B（佳） | C（尚可） |\n|---|---|---|---|\n"+r.d.filter(d=>d.some(Boolean)).map(d=>"| "+d.map(x=>String(x).replace(/\n/g," ").replace(/\|/g,"／")).join(" | ")+" |").join("\n")).join("\n\n"));
+  sec("形成性評量",(S.fv||[]).map((f,i)=>f&&f.tool?("- 單元"+["一","二","三","四"][i]+"："+f.tool+"｜"+(f.how||"")):"").filter(Boolean).join("\n"));
+  sec("Bus Stop 回饋與調整",S.fb);
+  sec("研習省思","＋ 新學到："+(S.rp||"")+"\n－ 要調整："+(S.rm||"")+"\n試試看："+(S.rt||""));
+  return L.join("\n");
+}
+function renderSum(){const e=$("#sum");if(e)e.textContent=summary()}
+function renderPlist(){$("#plist").innerHTML=STEPS.map((s,i)=>`<div class="row" style="justify-content:space-between;border-bottom:1px dashed var(--line);padding:8px 0"><span><b>${i+1}. ${s.t}</b></span><button class="btn ghost" data-cp="${s.id}">複製指令</button></div>`).join("")}
+
+/* ---------- 路由 ---------- */
+const ALL=[...FIXED.map(f=>f.id),...STEPS.map(s=>s.id)];
+function route(){
+  const h=location.hash.slice(1);const id=ALL.includes(h)?h:"flow";
+  document.querySelectorAll("section.pg").forEach(p=>p.classList.toggle("on",p.id==="pg_"+id));
+  document.querySelectorAll("[data-tab]").forEach(t=>{const on=t.dataset.tab===id;t.setAttribute("aria-current",on);if(on)t.scrollIntoView({block:"nearest",inline:"center"})});
+  if(id==="s4"||id==="s3")renderPerfs();if(id==="s9")renderFV();if(id==="s10")renderSum();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* ---------- 事件 ---------- */
+document.addEventListener("input",e=>{
+  const t=e.target;
+  if(t.dataset.k){S[t.dataset.k]=t.value;save();if(/^u\d/.test(t.dataset.k))renderIdeas();return}
+  if(t.dataset.r!=null){const r=A("rubs")[+t.dataset.r];if(t.dataset.rf)r[t.dataset.rf]=t.value;else r.d[+t.dataset.d][+t.dataset.c]=t.value;save();return}
+  if(t.dataset.fv!=null){S.fv[+t.dataset.fv][t.dataset.ff]=t.value;save()}
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.dataset.arr){const a=A(t.dataset.arr);const i=a.indexOf(t.value);if(t.checked&&i<0)a.push(t.value);if(!t.checked&&i>=0)a.splice(i,1);save();if(t.dataset.arr==="axes")renderPerfs();return}
+  if(t.dataset.done){S.done=S.done||{};S.done[t.dataset.done]=t.checked;save();renderLine();if(t.checked)toast("太好了！這張便利貼晾上去了");return}
+  if(t.dataset.mv!=null){A("ideas")[+t.dataset.mv].u=+t.value;save();renderIdeas();return}
+  if(t.dataset.fv!=null){S.fv[+t.dataset.fv][t.dataset.ff]=t.value;save()}
+});
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button,[data-go]");if(!t)return;const d=t.dataset;
+  if(d.go){location.hash=d.go;return}
+  if(d.pick){const a=A(d.pick);const w=t.textContent;const i=a.indexOf(w);if(i<0)a.push(w);else a.splice(i,1);t.setAttribute("aria-pressed",i<0);save();renderConcepts();return}
+  if(d.add){const k=d.add;S[k]=S[k]?S[k]+"、"+t.textContent:t.textContent;save();fill();toast("已加入："+t.textContent);return}
+  if(d.cp){copy(STEPS.find(s=>s.id===d.cp).prompt());return}
+  if(d.cpo){copy($("#out_"+d.cpo).textContent);return}
+  if(d.run){runAI(d.run,t);return}
+  if(d.del!=null){A("ideas").splice(+d.del,1);save();renderIdeas();return}
+  if(d.tc){toolCat=d.tc;renderTools();return}
+  if(d.rdel!=null){A("rubs").splice(+d.rdel,1);save();renderRubs();return}
+  if(d.dadd!=null){A("rubs")[+d.dadd].d.push(["","","",""]);save();renderRubs();return}
+  if(d.ddel){const[a,b]=d.ddel.split(":").map(Number);A("rubs")[a].d.splice(b,1);save();renderRubs();return}
+  if(d.rubex!=null){const x=RUBEX[+d.rubex];A("rubs").push({n:x.n,g:x.g,t:x.t,tool:"",d:x.d.map(r=>r.slice())});save();renderRubs();toast("已加入範例，請改成你的內容");return}
+  if(d.timer){tick(d.timer);return}
+  if(d.treset){const el=$("#tm_"+d.treset);clearInterval(T[d.treset]);T[d.treset]=null;el.textContent=fmt(+el.dataset.s);el.dataset.left=el.dataset.s;return}
+});
+$("#ideaadd").onclick=()=>{const v=$("#ideain").value.trim();if(!v)return;A("ideas").push({t:v,u:+$("#ideau").value});$("#ideain").value="";save();renderIdeas()};
+$("#ideain").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#ideaadd").click()}});
+$("#rubadd").onclick=()=>{A("rubs").push({n:"",g:"",t:"",tool:"",d:[["","","",""],["","","",""]]});save();renderRubs()};
+$("#sumcopy").onclick=()=>copy(summary());
+let resetArm=0;$("#reset").onclick=e=>{if(Date.now()-resetArm>3000){resetArm=Date.now();e.target.textContent="再按一次確認清除";return}S={};save();fill();renderAllData();e.target.textContent="清除所有資料";toast("已清除")};
+document.querySelectorAll("details[data-pv]").forEach(dt=>dt.addEventListener("toggle",()=>{if(dt.open)$("#pv_"+dt.dataset.pv).textContent=STEPS.find(s=>s.id===dt.dataset.pv).prompt()}));
+
+/* 計時器 */
+const T={};
+function tick(id){const el=$("#tm_"+id);if(T[id]){clearInterval(T[id]);T[id]=null;return}
+ let left=+(el.dataset.left||el.dataset.s);T[id]=setInterval(()=>{left--;el.dataset.left=left;el.textContent=fmt(Math.max(left,0));if(left<=0){clearInterval(T[id]);T[id]=null;toast("時間到！")}},1000)}
+
+/* 速查抽屜 */
+const DR=[["核心素養",()=>LITS.map(l=>`<p><b>${l[0]} ${l[1]}</b><br>${l[2]}</p>`).join("")],
+["主題軸",()=>AXES.map(a=>`<p><b>${a[0]}. ${a[1]}</b><br>${a[2]}</p>`).join("")],
+["學習表現",()=>PERFS.map(p=>`<p><b>${p[0]}</b> ${p[1]}<br><span class="hint">${p[2].map((x,j)=>(j+1)+". "+x).join(" ")}</span></p>`).join("")],
+["學習內容",()=>CONTS.map(g=>`<p><b>${g[0]}. ${g[1]}</b></p><ul class="tidy">${g[2].map(i=>`<li><b>${i[0]}</b> ${i[1]}<br><span class="hint">${i[2]}</span></li>`).join("")}</ul>`).join("")],
+["概念清單",()=>CONCEPTS.map(g=>`<p><b>${g[0]}</b><br>${g[1]}</p>`).join("")],
+["表現任務類型",()=>TASKCATS.map(c=>`<p><span class="tag">${c[0]}類</span> <b>${c[1]}</b><br>${c[2]}</p>`).join("")],
+["議題",()=>"<p>"+ISSUES.map(i=>i+"教育").join("、")+"</p>"]];
+let dcur=0;function renderDrawer(){$("#dtabs").innerHTML=DR.map((x,i)=>`<button class="pick" data-dr="${i}" aria-pressed="${i===dcur}">${x[0]}</button>`).join("");$("#dbody").innerHTML=DR[dcur][1]()}
+$("#dtabs").addEventListener("click",e=>{const b=e.target.closest("[data-dr]");if(b){dcur=+b.dataset.dr;renderDrawer()}});
+$("#fab").onclick=()=>{renderDrawer();$("#drawer").classList.add("on")};$("#dclose").onclick=()=>$("#drawer").classList.remove("on");
+addEventListener("keydown",e=>{if(e.key==="Escape")$("#drawer").classList.remove("on")});
+
+/* ---------- AI ---------- */
+let SAMPLE=null,DL=null;
+async function runAI(id,btn){
+  const out=$("#out_"+id);out.classList.add("on");out.textContent="AI 思考中…";btn.disabled=true;
+  try{const r=await SAMPLE(STEPS.find(s=>s.id===id).prompt(),{onText:({text})=>{out.textContent=text},cache:false});out.textContent=r.text;document.querySelector(`[data-cpo="${id}"]`).hidden=false}
+  catch(err){if(err&&err.code==="not_granted"){out.textContent="尚未同意使用 AI，請改用「複製 AI 指令」。";document.querySelectorAll("[data-run]").forEach(b=>b.hidden=true)}else if(err&&err.code==="rate_limited"){out.textContent="使用太頻繁了，請稍等一分鐘再試，或改用「複製 AI 指令」。"}else{out.textContent="AI 暫時無法回應，請改用「複製 AI 指令」。"}}
+  btn.disabled=false;
+}
+(async()=>{try{if(window.claude&&claude.use){const[s,d]=await Promise.all([claude.use("sample"),claude.use("downloads")]);SAMPLE=s;DL=d;
+  if(SAMPLE)document.querySelectorAll("[data-run]").forEach(b=>b.hidden=false);
+  if(DL){const b=$("#sumdl");b.hidden=false;b.onclick=async()=>{try{await DL.save({filename:(S.theme||"生活課程設計")+".md",data:summary()})}catch(e){toast("未下載，可改用「複製全部」")}}}}}catch(e){}})();
+
+function renderAllData(){renderLine();renderConcepts();renderIdeas();renderRubs();renderFV();renderTools();renderPlist();renderPerfs();renderSum()}
+renderAllData();fill();route();
+}
+</script>
+</body>
+</html>
